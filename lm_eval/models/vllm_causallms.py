@@ -197,6 +197,13 @@ class VLLM(TemplateLM):
             "max_lora_rank": int(max_lora_rank),
         }
         self.model_args.update(kwargs)
+        # vLLM 0.33 (inference_5) removed swap_space from EngineArgs; older vLLM still takes it
+        from dataclasses import fields
+
+        from vllm.engine.arg_utils import EngineArgs
+
+        if "swap_space" not in {f.name for f in fields(EngineArgs)}:
+            self.model_args.pop("swap_space", None)
         self.batch_size = (
             "auto"
             if isinstance(batch_size, str) and "auto" in batch_size
